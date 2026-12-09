@@ -18,11 +18,11 @@ object CapDetector {
         val markers: List<OverlayView.Marker>
     )
 
-    /** İşleme ölçeğinde halka aralığı (piksel) — kapak çapı ~40 piksel olur */
+    /** İşleme ölçeğinde halka aralığı (piksel) */
     private const val PROC_SPACING = 48f
 
     fun detect(src: Bitmap, viewW: Int, viewH: Int, cx: Float, cy: Float, spacing: Float): Detection {
-        // ekran (view) → küçültülmüş görüntü ölçeği
+        // ekran (view) → küçültülmüş görüntü ölçeği (bir küp şeker ~30–40 piksel olur)
         val srcPerView = src.width.toFloat() / viewW
         val k = min(1f, PROC_SPACING / (spacing * srcPerView))
         val pw = max(8, (src.width * k).roundToInt())

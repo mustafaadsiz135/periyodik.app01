@@ -13,7 +13,7 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 
-/** Kamera görüntüsünün üzerine çekirdeği, 4 katman halkasını ve bulunan kapakları çizer. */
+/** Kamera görüntüsünün üzerine çekirdeği, 4 katman halkasını ve bulunan şekerleri çizer. */
 class OverlayView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -95,7 +95,7 @@ class OverlayView @JvmOverloads constructor(
             textPaint.color = col
             canvas.drawText("$i", c.x, ly + 5f * dp, textPaint)
 
-            // Sayılan kapak sayısı (sağ üstte)
+            // Sayılan şeker sayısı (sağ üstte)
             ringCounts?.let { counts ->
                 val ang = Math.toRadians(-40.0)
                 val bx = c.x + r * cos(ang).toFloat()
@@ -107,7 +107,7 @@ class OverlayView @JvmOverloads constructor(
             }
         }
 
-        // Bulunan kapaklar
+        // Bulunan şekerler
         for (m in markers) {
             val col = if (m.ring in 1..4) ringColor(m.ring) else orange
             ringPaint.color = col

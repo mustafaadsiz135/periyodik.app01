@@ -44,13 +44,13 @@ enum class ElementInfo(val symbol: String, val adi: String, val atomNo: Int, val
     }
 }
 
-/** Kapak sayımının sonucu (katman başına) */
+/** Şeker sayımının sonucu (katman başına) */
 class CountResult(
-    /** index 1..4: katmanlardaki kapak sayısı */
+    /** index 1..4: katmanlardaki şeker sayısı */
     val perShell: IntArray,
-    /** halkaların dışında kalan kapaklar */
+    /** halkaların dışında kalan şekerler */
     val outside: Int,
-    /** kapak boyutu / halka aralığının beklenen kapak boyutu (1 ≈ uygun) */
+    /** şeker boyutu / halka aralığına göre beklenen boyut (1 ≈ uygun) */
     val sizeRatio: Float
 )
 
@@ -61,7 +61,7 @@ class Feedback(
     /** index 1..4: o katman doğru mu */
     val shellOk: BooleanArray,
     val speech: String,
-    /** hiç kapak bulunamadıysa true (deneme sayılmaz) */
+    /** hiç şeker bulunamadıysa true (deneme sayılmaz) */
     val empty: Boolean
 )
 
@@ -77,11 +77,11 @@ object FeedbackMaker {
         if (totalPlaced == 0 && c.outside == 0) {
             return Feedback(
                 correct = false, accuracy = 0,
-                text = "Hiç kapak bulamadım.\n" +
-                    "• Canlı renkli (kırmızı, mavi, yeşil, sarı) kapak kullanın.\n" +
-                    "• Kâğıt beyaz olsun, ortam aydınlık olsun (gerekirse Fener).\n" +
+                text = "Hiç şeker bulamadım.\n" +
+                    "• Şekerleri koyu renk (siyah, lacivert, koyu yeşil) kartonun üzerine koyun; beyaz kâğıtta beyaz şeker görülmez.\n" +
+                    "• Ortam aydınlık olsun (gerekirse Fener).\n" +
                     "• Ellerinizi çekip tekrar TAMAM'a basın.",
-                shellOk = BooleanArray(5), speech = "Kapak bulamadım.", empty = true
+                shellOk = BooleanArray(5), speech = "Şeker bulamadım.", empty = true
             )
         }
 
@@ -104,10 +104,10 @@ object FeedbackMaker {
                     placed[i] > target[i] -> "✗ fazla"
                     else -> "✗ eksik"
                 }
-                sb.append("${i + 1}. katman: ${placed[i]} kapak  $mark\n")
+                sb.append("${i + 1}. katman: ${placed[i]} şeker  $mark\n")
             }
             if (totalPlaced != e.atomNo) {
-                sb.append("• Toplam $totalPlaced kapak saydım. ${e.adi} atomunun elektron sayısını tekrar düşün.\n")
+                sb.append("• Toplam $totalPlaced şeker saydım. ${e.adi} atomunun elektron sayısını tekrar düşün.\n")
             }
             if (placed[0] > 2) sb.append("• 1. katman en fazla 2 elektron alır.\n")
             if (placed[1] > 8) sb.append("• 2. katman en fazla 8 elektron alır.\n")
@@ -119,10 +119,10 @@ object FeedbackMaker {
                     innerHint = true
                 }
             }
-            if (c.outside > 0) sb.append("• ${c.outside} kapak halkaların dışında kaldı.\n")
+            if (c.outside > 0) sb.append("• ${c.outside} şeker halkaların dışında kaldı.\n")
         }
         if (c.sizeRatio > 1.9f) {
-            sb.append("\nNot: Kapaklar halkalara göre büyük görünüyor. Halka boyutunu büyütün ya da telefonu biraz yükseltin.")
+            sb.append("\nNot: Şekerler halkalara göre büyük görünüyor. Halka boyutunu büyütün ya da telefonu biraz yükseltin.")
         }
         val speech = if (correct) "Doğru! Tebrikler." else "Henüz doğru değil. Tekrar dene."
         return Feedback(correct, if (correct) 100 else accuracy, sb.toString().trimEnd(), shellOk, speech, false)

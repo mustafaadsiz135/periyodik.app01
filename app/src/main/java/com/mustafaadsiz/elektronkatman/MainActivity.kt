@@ -4,7 +4,11 @@ import android.Manifest
 import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
@@ -226,8 +230,34 @@ class MainActivity : ComponentActivity() {
         val fy = previewView.height.toFloat() / bmp.height
         ocrBusy = true
         recognizer.process(InputImage.fromBitmap(bmp, 0))
-            .addOnSuccessListener { text -> onTextResult(findSymbol(text, fx, fy)) }
-            .addOnCompleteListener { ocrBusy = false }
+            .addOnSuccessListener { text ->
+                val found = findSymbol(text, fx, fy)
+                if (found != null) {
+                    ocrBusy = false
+                    onTextResult(found)
+                } else {
+                    // Koyu kartona beyaz kalemle yazılmış olabilir: renkleri ters çevirip bir kez daha dene
+                    recognizer.process(InputImage.fromBitmap(invert(bmp), 0))
+                        .addOnSuccessListener { t2 -> onTextResult(findSymbol(t2, fx, fy)) }
+                        .addOnCompleteListener { ocrBusy = false }
+                }
+            }
+            .addOnFailureListener { ocrBusy = false }
+    }
+
+    private fun invert(src: Bitmap): Bitmap {
+        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+        val cm = ColorMatrix(
+            floatArrayOf(
+                -1f, 0f, 0f, 0f, 255f,
+                0f, -1f, 0f, 0f, 255f,
+                0f, 0f, -1f, 0f, 255f,
+                0f, 0f, 0f, 1f, 0f
+            )
+        )
+        val paint = Paint().apply { colorFilter = ColorMatrixColorFilter(cm) }
+        Canvas(out).drawBitmap(src, 0f, 0f, paint)
+        return out
     }
 
     private fun findSymbol(text: Text, fx: Float, fy: Float): Found? {

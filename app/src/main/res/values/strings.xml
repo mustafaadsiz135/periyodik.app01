@@ -11,13 +11,13 @@
     <string name="tekrar_olc">TEKRAR ÖLÇ</string>
     <string name="anladim">Anladım</string>
 
-    <string name="durum_tara">Kâğıda yazdığınız element sembolünü (Na, Cl veya Ca) kameraya gösterin.</string>
+    <string name="durum_tara">Kartona yazdığınız element sembolünü (Na, Cl veya Ca) kameraya gösterin.</string>
     <string name="okunuyor">Okunuyor: %1$s …</string>
-    <string name="okundu">%1$s (%2$s) okundu. Elektronları temsil eden kapakları ekrandaki halkaların üzerine gelecek şekilde kâğıda yerleştirin. Bitince ellerinizi çekip TAMAM\'a basın.</string>
-    <string name="secildi_elle">%1$s (%2$s) seçildi. Halkaların merkezini kâğıttaki sembolün üzerine getirmek için ekrana dokunun, sonra kapakları yerleştirin.</string>
-    <string name="sayiliyor">Kapaklar sayılıyor…</string>
+    <string name="okundu">%1$s (%2$s) okundu. Elektronları temsil eden küp şekerleri ekrandaki halkaların üzerine gelecek şekilde kartona yerleştirin. Bitince ellerinizi çekip TAMAM\'a basın.</string>
+    <string name="secildi_elle">%1$s (%2$s) seçildi. Halkaların merkezini kartondaki sembolün üzerine getirmek için ekrana dokunun, sonra şekerleri yerleştirin.</string>
+    <string name="sayiliyor">Şekerler sayılıyor…</string>
     <string name="durum_dogru">Harika! Yeni element için \"Yeni element\" düğmesine basın.</string>
-    <string name="durum_tekrar">Kapakları düzeltin ve tekrar ölçün.</string>
+    <string name="durum_tekrar">Şekerleri düzeltin ve tekrar ölçün.</string>
     <string name="once_sembol">Önce element sembolünü okutun ya da Na / Cl / Ca düğmesinden seçin.</string>
     <string name="goruntu_yok">Kamera görüntüsü alınamadı, tekrar deneyin.</string>
     <string name="sayim_hatasi">Sayım sırasında bir sorun oluştu, tekrar deneyin.</string>
@@ -26,5 +26,5 @@
     <string name="istatistik">Deneme: %1$d  •  Doğru: %2$d</string>
 
     <string name="yardim_baslik">Nasıl kullanılır?</string>
-    <string name="yardim_metni">1. Beyaz bir kâğıdın ortasına koyu renk kalemle element sembolünü (Na, Cl veya Ca) büyükçe yazın. Kâğıt geniş olsun (A3 ya da yan yana iki A4).\n\n2. Telefonu kâğıdın yaklaşık 30–40 cm yukarısında, kamerası kâğıda bakacak şekilde tutun ya da sabitleyin (telefon tutucu, kitap yığını veya bir arkadaşınız).\n\n3. Uygulama sembolü okuyunca ekranda çekirdek ve 4 katman halkası açılır. Okuyamazsa üstteki Na / Cl / Ca düğmesinden seçin ve ekrana dokunarak halkaları sembolün üzerine getirin.\n\n4. Ekrana bakarak renkli pet şişe kapaklarını (elektronlar) kâğıt üzerinde halkaların üzerine gelecek şekilde yerleştirin. Kapaklar halkalara sığmıyorsa \"Halka boyutu\" ile halkaları büyütün.\n\n5. Ellerinizi çekip TAMAM\'a basın. Uygulama her katmandaki kapakları sayar, doğruluğu ölçer ve dönüt verir.\n\nİpuçları:\n• Kırmızı, mavi, yeşil, sarı gibi canlı renkli kapaklar kullanın; beyaz, şeffaf ve siyah kapaklar görülmez.\n• Halkaların altında renkli masa ya da başka renkli eşya olmasın.\n• Ortam karanlıksa Fener düğmesini kullanın.</string>
+    <string name="yardim_metni">1. Siyah (ya da lacivert, koyu yeşil) mat bir kartonun ortasına element sembolünü (Na, Cl veya Ca) beyaz ya da gümüş kalemle büyükçe yazın. İsterseniz sembolü küçük bir beyaz kâğıda siyah kalemle yazıp ortaya yapıştırın; bu kâğıt ekrandaki sarı çekirdek halkasının içinde kalacak kadar küçük olsun. Karton A4 ya da daha büyük olsun (A3 daha rahat).\n\n2. Telefonu kartonun yaklaşık 25–35 cm yukarısında, kamerası kartona bakacak şekilde tutun ya da sabitleyin (telefon tutucu, kitap yığını veya bir arkadaşınız).\n\n3. Uygulama sembolü okuyunca ekranda çekirdek ve 4 katman halkası açılır. Okuyamazsa üstteki Na / Cl / Ca düğmesinden seçin ve ekrana dokunarak halkaları sembolün üzerine getirin.\n\n4. Ekrana bakarak küp şekerleri (elektronlar) karton üzerinde halkaların üzerine gelecek şekilde yerleştirin. Şekerler halkalara sığmıyorsa \"Halka boyutu\" ile halkaları büyütün.\n\n5. Ellerinizi çekip TAMAM\'a basın. Uygulama her katmandaki şekerleri sayar, doğruluğu ölçer ve dönüt verir.\n\nİpuçları:\n• Beyaz şeker beyaz kâğıtta görülmez; mutlaka koyu renk karton kullanın.\n• Halkaların üzerinde başka açık renkli eşya ya da şeker kırıntısı yığını olmasın.\n• Parlak karton ışığı yansıtır; mat karton daha iyi sonuç verir. Ortam karanlıksa Fener düğmesini kullanın.</string>
 </resources>

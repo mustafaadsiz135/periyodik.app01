@@ -1,6 +1,7 @@
 package com.mustafaadsiz.elektronkatman
 
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -8,19 +9,22 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
- * Renkli kapakları bulan ve katmanlara göre sayan saf Kotlin çekirdeği
- * (Android'e bağımlı değildir; bilgisayarda test edilebilir).
+ * Elektronları temsil eden nesneleri (küp şeker; renkli kapak da olur) bulan ve katmanlara göre sayan
+ * saf Kotlin çekirdeği (Android'e bağımlı değildir; bilgisayarda test edilebilir).
  *
  * Girdi: küçültülmüş görüntünün ARGB pikselleri, halkaların merkezi ve halka aralığı (piksel).
  * Halkalar merkezden 1, 2, 3, 4 × aralık uzaklıktadır; çekirdek 0,5 × aralık yarıçaplıdır.
  *
  * Yöntem:
- *  1) Halkaların çevresindeki bölgede her pikselin "renklilik" (kroma = en büyük kanal − en küçük kanal) değeri
- *     hesaplanır. Beyaz kâğıt, gri gölge ve siyah kalem düşük; renkli kapaklar yüksek kroma verir.
- *  2) Eşik Otsu yöntemiyle otomatik seçilir (50–130 arasında sınırlanır).
- *  3) Küçük gürültüler açma (aşındırma + genişletme) işlemiyle temizlenir.
- *  4) Bitişik pikseller gruplanır. Tek kapak büyüklüğü, yuvarlak tekil grupların ortanca alanından bulunur;
- *     birbirine değen kapaklar alan oranıyla sayılır ve piksellerinin düştüğü katmanlara paylaştırılır.
+ *  1) Halkaların çevresi bloklara bölünür; her bloğun zemin rengi (ortanca R, G, B) bulunur.
+ *     Böylece ışık bir yandan geliyorsa da zemin doğru tahmin edilir.
+ *  2) Her pikselin zeminden farkı (kanal başına en büyük fark) hesaplanır. Koyu kartondaki beyaz şeker
+ *     ya da beyaz kâğıttaki renkli kapak büyük fark verir; zemin, gölge ve kalem izi küçük.
+ *  3) Eşik Otsu yöntemiyle otomatik seçilir (45–140 arasında sınırlanır).
+ *  4) Küçük gürültüler (şeker tozu vb.) açma işlemiyle temizlenir, küçük delikler doldurulur.
+ *  5) Bitişik pikseller gruplanır. Tek nesnenin alanı, tekil grupların ortanca alanından bulunur;
+ *     birbirine değen nesneler alan oranıyla sayılır ve piksellerinin düştüğü katmanlara paylaştırılır.
+ *     Merkezdeki sembol / etiket ve kenara taşan geniş bölgeler (masa) sayılmaz.
  */
 object CapCore {
 
@@ -84,32 +88,70 @@ object CapCore {
         val roiR2 = roiR * roiR
         val n = w * h
         val inRoi = BooleanArray(n)
-        val chroma = IntArray(n)
-        val hist = IntArray(256)
         var total = 0
         for (y in 0 until h) {
             val dy = y + 0.5f - cy
             for (x in 0 until w) {
                 val dx = x + 0.5f - cx
-                if (dx * dx + dy * dy > roiR2) continue
-                val i = y * w + x
-                inRoi[i] = true
-                val c = pixels[i]
-                val r = (c shr 16) and 0xFF
-                val g = (c shr 8) and 0xFF
-                val b = c and 0xFF
-                val mx = max(r, max(g, b))
-                val mn = min(r, min(g, b))
-                val ch = if (mx < 50) 0 else mx - mn
-                chroma[i] = ch
-                hist[ch]++
-                total++
+                if (dx * dx + dy * dy <= roiR2) {
+                    inRoi[y * w + x] = true
+                    total++
+                }
             }
         }
         if (total == 0) return empty
-        val thr = otsu(hist, total).coerceIn(50, 130)
 
-        var mask = BooleanArray(n) { inRoi[it] && chroma[it] >= thr }
+        // 1) Blok blok zemin rengi (ortanca)
+        val bs = max(8, (spacing * 2.5f).roundToInt())
+        val nbx = (w + bs - 1) / bs
+        val nby = (h + bs - 1) / bs
+        val nb = nbx * nby
+        val histR = Array(nb) { IntArray(256) }
+        val histG = Array(nb) { IntArray(256) }
+        val histB = Array(nb) { IntArray(256) }
+        val bCount = IntArray(nb)
+        val gR = IntArray(256)
+        val gG = IntArray(256)
+        val gB = IntArray(256)
+        for (y in 0 until h) for (x in 0 until w) {
+            val i = y * w + x
+            if (!inRoi[i]) continue
+            val c = pixels[i]
+            val r = (c shr 16) and 0xFF
+            val g = (c shr 8) and 0xFF
+            val b = c and 0xFF
+            val k = (y / bs) * nbx + (x / bs)
+            histR[k][r]++; histG[k][g]++; histB[k][b]++
+            bCount[k]++
+            gR[r]++; gG[g]++; gB[b]++
+        }
+        val globR = median(gR, total)
+        val globG = median(gG, total)
+        val globB = median(gB, total)
+        val minBlock = bs * bs / 8
+        val medR = IntArray(nb) { if (bCount[it] >= minBlock) median(histR[it], bCount[it]) else globR }
+        val medG = IntArray(nb) { if (bCount[it] >= minBlock) median(histG[it], bCount[it]) else globG }
+        val medB = IntArray(nb) { if (bCount[it] >= minBlock) median(histB[it], bCount[it]) else globB }
+
+        // 2) Zeminden fark
+        val diff = IntArray(n)
+        val hist = IntArray(256)
+        for (y in 0 until h) for (x in 0 until w) {
+            val i = y * w + x
+            if (!inRoi[i]) continue
+            val c = pixels[i]
+            val k = (y / bs) * nbx + (x / bs)
+            val dr = abs(((c shr 16) and 0xFF) - medR[k])
+            val dg = abs(((c shr 8) and 0xFF) - medG[k])
+            val db = abs((c and 0xFF) - medB[k])
+            val d = max(dr, max(dg, db))
+            diff[i] = d
+            hist[d]++
+        }
+        // 3) Otomatik eşik
+        val thr = otsu(hist, total).coerceIn(45, 140)
+
+        var mask = BooleanArray(n) { inRoi[it] && diff[it] >= thr }
         mask = dilate(erode(mask, w, h), w, h)
         // Kapak üzerindeki parlama/logo gibi küçük delikleri doldur (büyük boşluklara dokunma)
         val a0Hole = (PI * (0.4 * spacing) * (0.4 * spacing) * 0.6).toInt()
@@ -170,7 +212,7 @@ object CapCore {
         val a0 = (PI * (0.4 * spacing) * (0.4 * spacing)).toFloat()
         val candidates = comps.filter { it.area >= 0.10f * a0 }
         val singles = candidates.filter {
-            !it.touchesEdge && it.fill >= 0.55f && it.aspect <= 1.6f &&
+            !it.touchesEdge && it.fill >= 0.45f && it.aspect <= 1.6f &&
                 it.area >= 0.2f * a0 && it.area <= 6f * a0 && dominantBand(it) in 1..5
         }.map { it.area }.sorted()
         val aRef = if (singles.isNotEmpty()) singles[singles.size / 2].toFloat() else a0
@@ -179,14 +221,17 @@ object CapCore {
         val perBand = IntArray(6)
         val blobs = ArrayList<Blob>()
         for (comp in candidates) {
-            if (comp.touchesEdge && comp.area > 3f * aRef) continue   // renkli masa/arka plan
+            if (comp.touchesEdge && comp.area > 3f * aRef) continue   // masa / kartonun dışı
             // kalem, ince çizgi vb.: kapaktan ince ve (seyrek ya da uzun) olan gruplar
             if (comp.maxDist < 0.5f * capRadius && (comp.fill < 0.25f || comp.elongation > 4.5f)) continue
-            val count = min(12, (comp.area / aRef).roundToInt())
+            // Çekirdeğin içindeki pikseller (sembol, beyaz etiket) hiç sayılmaz
+            val eff = comp.area - comp.band[0]
+            val count = min(12, (eff / aRef).roundToInt())
             if (count <= 0) continue
-            val alloc = allocate(count, comp.band, comp.area)
-            val dom = dominantBand(comp)
-            if (dom == 0) continue                                    // çekirdekteki yazı
+            val bands = comp.band.copyOf().also { it[0] = 0 }
+            val alloc = allocate(count, bands, eff)
+            var dom = 1
+            for (b in 2..5) if (bands[b] > bands[dom]) dom = b
             for (b in 1..5) perBand[b] += alloc[b]
             blobs.add(
                 Blob(
@@ -199,6 +244,16 @@ object CapCore {
             )
         }
         return Result(perBand, blobs, aRef / a0, thr)
+    }
+
+    private fun median(hist: IntArray, count: Int): Int {
+        val half = (count + 1) / 2
+        var acc = 0
+        for (v in 0..255) {
+            acc += hist[v]
+            if (acc >= half) return v
+        }
+        return 255
     }
 
     private fun dominantBand(c: Comp): Int {
